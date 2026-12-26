@@ -66,6 +66,7 @@ button:disabled{cursor:default}
 .word.target{text-decoration:underline 3px var(--violet);text-underline-offset:5px;font-weight:700}
 .word.pick{background:var(--sunS);border-color:var(--sun)}
 .slot{min-height:54px;border:1.5px dashed var(--muted);border-radius:12px;padding:6px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;background:#000;display:block}
 video{width:100%;border-radius:16px;background:#000;display:block}
 .words span{display:inline-flex;align-items:center;background:var(--sunS);border-radius:20px;padding:4px 4px 4px 14px;margin:8px 6px 0 0}
 .words button{border:0;background:transparent;padding:0 10px}
@@ -177,17 +178,16 @@ function cards(list) {
 }
 
 function watch(box) {
-  // The film clip is not published online: the student opens the file the teacher sent.
-  const video = el("video", { controls: true, playsInline: true, preload: "metadata", hidden: true });
-  const note = el("p", { className: "hint", textContent: "Öğretmeninin gönderdiği clip.mp4 dosyasını seç. Video bu cihazda kalır, internete yüklenmez." });
-  const picker = el("input", { type: "file", accept: "video/*", id: "clipfile", hidden: true });
-  const choose = btn("🎬 Videoyu seç", () => picker.click(), "primary");
-  const pick = el("div", { style: "margin-top:10px" }, note, choose, picker);
-  video.onloadedmetadata = () => { video.hidden = false; note.hidden = true; choose.textContent = "Başka dosya seç"; choose.className = ""; };
-  video.onerror = () => { video.hidden = true; note.hidden = false; note.textContent = "Bu video açılamadı. Öğretmeninin gönderdiği clip.mp4 dosyasını seç."; };
-  picker.onchange = () => { if (picker.files[0]) video.src = URL.createObjectURL(picker.files[0]); };
-  // The zipped copy has the clip next to the page.
-  if (location.protocol === "file:") video.src = "video/clip.mp4";
+  // Online the scene plays from YouTube; the zipped copy (file://) uses the clip next to the page.
+  const media = el("div");
+  if (location.protocol === "file:") {
+    media.append(el("video", { controls: true, playsInline: true, preload: "metadata", src: "video/clip.mp4" }));
+  } else {
+    const frame = el("iframe", { src: "https://www.youtube.com/embed/NWoQz0HtQGU?start=790&end=1184&rel=0&playsinline=1&enablejsapi=1",
+      title: "Harry Potter clip", allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowFullscreen: true, referrerPolicy: "strict-origin-when-cross-origin" });
+    const link = el("a", { href: "https://www.youtube.com/watch?v=NWoQz0HtQGU&t=790s", target: "_blank", rel: "noopener", textContent: "Açılmazsa YouTube'da izle (13:10 – 19:44 arası)" });
+    media.append(frame, el("p", { className: "hint" }, link));
+  }
   const input = el("input", { placeholder: "word or phrase", ariaLabel: "New word", style: "flex:1;width:auto" });
   const list = el("div", { className: "words" });
   const draw = () => list.replaceChildren(...store.words.map((w, i) => el("span", {}, w,
@@ -195,7 +195,7 @@ function watch(box) {
   const add = () => { const w = input.value.trim(); if (w) { store.words.push(w); save(); draw(); input.value = ""; } };
   input.onkeydown = e => { if (e.key === "Enter") add(); };
   draw();
-  box.append(video, pick, el("p", {}, el("b", { textContent: "Words I didn't know" })), el("div", { className: "row" }, input, btn("Add", add)), list);
+  box.append(media, el("p", {}, el("b", { textContent: "Words I didn't know" })), el("div", { className: "row" }, input, btn("Add", add)), list);
 }
 
 function order(box) {
@@ -462,7 +462,8 @@ const SCENES = [
 const built = [];
 let current = -1;
 function go(n) {
-  if (current >= 0) { built[current].hidden = true; built[current].querySelectorAll("video").forEach(v => v.pause()); }
+  if (current >= 0) { built[current].hidden = true; built[current].querySelectorAll("video").forEach(v => v.pause());
+    built[current].querySelectorAll("iframe").forEach(f => f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', "*")); }
   const [tag, title, hint, colour, meme, make] = SCENES[n];
   const [c, s] = COLORS[colour].split(":");
   document.documentElement.style.setProperty("--c", `var(${c})`);
