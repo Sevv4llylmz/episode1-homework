@@ -101,16 +101,6 @@ function field(key, label, placeholder = "") {
 }
 
 /* ---------- content ---------- */
-const GRAMMAR = [
-  ["Present simple", "habits and facts", "Geniş zaman: yapar", "He eats. / He doesn't eat."],
-  ["Present continuous", "am / is / are + V-ing", "Şimdiki zaman: yapıyor", "He is eating now."],
-  ["Past simple", "V2: finished, we know when", "Geçmiş zaman: yaptı", "He ate yesterday."],
-  ["Past continuous", "was / were + V-ing", "Geçmişte süren: yapıyordu", "He was eating at eight."],
-  ["Present perfect", "have / has + V3", "Şimdiye bağlı geçmiş: yapmış", "He has eaten."],
-  ["did / didn't + V1", "Did you go?", "did varsa fiil yalın kalır", "I didn't went ✘  I didn't go ✔"],
-  ["V2 or V3?", "go – went – gone", "V2 tek başına, V3 yardımcıyla", "I went. / I have gone."],
-  ["when / while", "long action + short action", "Uzun iş continuous, kısa iş simple", "I was sleeping when you called."],
-];
 const FILM_WORDS = [
   ["sign", "işaret", "Don't follow until I give you a sign."],
   ["bravery", "cesaret", "Friendship and bravery."],
@@ -452,20 +442,19 @@ const COLORS = { teal: "--teal:--tealS", coral: "--coral:--coralS", violet: "--v
 const SCENES = [
   ["SCENE 1", "Episode 1: Homework", "Acele yok. Cevapların bu cihazda kalır; en sonda öğretmenine gönderirsin.", "teal", 1, box => {
     const name = el("input", { value: store.name || "", placeholder: "Your name (adın)", ariaLabel: "Your name", oninput: () => { store.name = name.value; save(); } });
-    box.append(name, el("p", { textContent: "Today: remember the five tenses, watch the end of a Harry Potter film and play with the story." }));
+    box.append(name, el("p", { textContent: "Today: watch the end of a Harry Potter film and play with the story and the tenses." }));
   }],
-  ["SCENE 2 · CARDS", "Remember the rules", "Karta dokun, Türkçesini gör.", "violet", 3, box => box.append(cards(GRAMMAR))],
-  ["SCENE 3 · CARDS", "Words before you watch", "Önce bu kelimelere bak; videoda duyacaksın.", "green", 7, box => box.append(cards(FILM_WORDS.map(([en, tr, ex]) => [en, "tap for Turkish", tr, ex])))],
-  ["SCENE 4 · WATCH", "Watch the clip", "Altyazılı izle. Anlamadığın yerde durdur, kelimeyi aşağıya ekle.", "coral", 15, watch],
-  ["SCENE 5", "Put the story in order", "Olanları sırasıyla dokun.", "teal", 10, order],
-  ["SCENE 6 · SWIPE", "True or false?", "Kartı sağa kaydır: doğru. Sola kaydır: yanlış. Düğmeleri de kullanabilirsin.", "coral", 2, swipe],
-  ["SCENE 7 · DRAG", "Which tense?", "Cümleyi doğru kutuya sürükle (veya önce cümleye, sonra kutuya dokun).", "violet", 6, sort],
-  ["SCENE 8 · MATCH", "Word corner", "Önce İngilizce kelimeye, sonra Türkçesine dokun.", "green", 5, match],
-  ["SCENE 9 · DETECTIVE", "Tense detective", "1) Zamanı ele veren ipucu kelimeye dokun. 2) Altı çizili fiilin zamanını seç.", "teal", 12, detective],
-  ["SCENE 10 · BUILD", "Build the sentence", "Kelimelere sırayla dokun. Geri almak için cümledeki kelimeye dokun.", "coral", 4, build],
-  ["SCENE 11 · VERB FORMS", "V1, V2 or V3?", "Boşluğa uyan hali seç.", "violet", 11, forms],
-  ["SCENE 12 · FIX IT", "Mistake hunter", "Hatalı kelimeye dokun, sonra doğrusunu seç.", "ink", 16, fix],
-  ["SCENE 13 · YOU", "Your story", "Kısa ve kendi cümlelerinle. Birini 30 saniyelik ses kaydı olarak da gönder.", "teal", 17, box => WRITING.forEach(([k, t]) => box.append(field(k, t)))],
+  ["SCENE 2 · CARDS", "Words before you watch", "Önce bu kelimelere bak; videoda duyacaksın.", "green", 7, box => box.append(cards(FILM_WORDS.map(([en, tr, ex]) => [en, "tap for Turkish", tr, ex])))],
+  ["SCENE 3 · WATCH", "Watch the clip", "Altyazılı izle. Anlamadığın yerde durdur, kelimeyi aşağıya ekle.", "coral", 15, watch],
+  ["SCENE 4", "Put the story in order", "Olanları sırasıyla dokun.", "teal", 10, order],
+  ["SCENE 5 · SWIPE", "True or false?", "Kartı sağa kaydır: doğru. Sola kaydır: yanlış. Düğmeleri de kullanabilirsin.", "coral", 2, swipe],
+  ["SCENE 6 · DRAG", "Which tense?", "Cümleyi doğru kutuya sürükle (veya önce cümleye, sonra kutuya dokun).", "violet", 6, sort],
+  ["SCENE 7 · MATCH", "Word corner", "Önce İngilizce kelimeye, sonra Türkçesine dokun.", "green", 5, match],
+  ["SCENE 8 · DETECTIVE", "Tense detective", "1) Zamanı ele veren ipucu kelimeye dokun. 2) Altı çizili fiilin zamanını seç.", "teal", 12, detective],
+  ["SCENE 9 · BUILD", "Build the sentence", "Kelimelere sırayla dokun. Geri almak için cümledeki kelimeye dokun.", "coral", 4, build],
+  ["SCENE 10 · VERB FORMS", "V1, V2 or V3?", "Boşluğa uyan hali seç.", "violet", 11, forms],
+  ["SCENE 11 · FIX IT", "Mistake hunter", "Hatalı kelimeye dokun, sonra doğrusunu seç.", "ink", 16, fix],
+  ["SCENE 12 · YOU", "Your story", "Kısa ve kendi cümlelerinle. Birini 30 saniyelik ses kaydı olarak da gönder.", "teal", 17, box => WRITING.forEach(([k, t]) => box.append(field(k, t)))],
   ["THE END", "Send it to your teacher", "Sonuçların, zorlandığın sorular ve kelimelerin tek mesaj olur.", "green", 18, send],
 ];
 
